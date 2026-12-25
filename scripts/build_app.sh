@@ -1,14 +1,21 @@
 #!/bin/sh
-# Builds the app. Usage: sh scripts/build_app.sh [--install]
+# Builds the app for this Mac. Usage: sh scripts/build_app.sh [--install]
+# ARCHS="arm64 x86_64" builds one app for both processor types.
 set -e
 cd "$(dirname "$0")/.."
 APP="build/Screen Sound Recorder.app"
 rm -rf "${APP}"
 mkdir -p "${APP}/Contents/MacOS" "${APP}/Contents/Resources"
 
-swiftc -swift-version 5 -O -target "$(uname -m)-apple-macos13.0" \
-  Sources/Core/*.swift Sources/UI/*.swift Sources/App/*.swift \
-  -o "${APP}/Contents/MacOS/ScreenSoundRecorder"
+mkdir -p build/bin
+BINARIES=""
+for arch in ${ARCHS:-$(uname -m)}; do
+  swiftc -swift-version 5 -O -target "${arch}-apple-macos13.0" \
+    Sources/Core/*.swift Sources/UI/*.swift Sources/App/*.swift \
+    -o "build/bin/${arch}"
+  BINARIES="${BINARIES} build/bin/${arch}"
+done
+lipo -create ${BINARIES} -output "${APP}/Contents/MacOS/ScreenSoundRecorder"
 cp Resources/Info.plist "${APP}/Contents/Info.plist"
 
 rm -rf build/AppIcon.iconset
@@ -16,7 +23,7 @@ mkdir -p build/AppIcon.iconset
 swift scripts/make_icon.swift build/AppIcon.iconset
 iconutil -c icns build/AppIcon.iconset -o "${APP}/Contents/Resources/AppIcon.icns"
 
-# Signed for this Mac only. macOS ties permissions to this exact build,
+# Signed without a developer identity. macOS ties permissions to this exact build,
 # so screen recording has to be allowed again after every rebuild.
 codesign --force --sign - "${APP}"
 echo "[built] ${APP}"
