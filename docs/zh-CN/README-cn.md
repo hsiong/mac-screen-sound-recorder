@@ -2,6 +2,8 @@
 
 [English](../../README.md) | 简体中文
 
+[![Release](https://img.shields.io/github/v/release/hsiong/mac-screen-sound-recorder)](https://github.com/hsiong/mac-screen-sound-recorder/releases/latest) [![License](https://img.shields.io/badge/license-Apache--2.0-blue)](../../LICENSE)
+
 **在 Mac 上框选任意区域录屏，同时录下电脑的声音和您说话的声音，不用装虚拟声卡。**
 
 在 macOS 14 上，自带录屏（Shift + Command + 5）能录麦克风，但录不了电脑正在播放的声音。Screen Sound Recorder 保留了同样简单的用法：拖出范围，点录制，并补上缺少的声音。
@@ -24,7 +26,19 @@
 
 ## 安装
 
-需要 macOS 13 或更新的系统，以及苹果的命令行工具（`xcode-select --install`），不需要完整的 Xcode。目前在 macOS 14、Apple 芯片的 Mac 上使用过。
+需要 macOS 13 或更新的系统。目前在 macOS 14、Apple 芯片的 Mac 上使用过；Intel 版只通过了自动检查。
+
+### 下载
+
+1. 从[最新版本](https://github.com/hsiong/mac-screen-sound-recorder/releases/latest)下载 zip 并解压。
+2. 把 **Screen Sound Recorder** 拖到“应用程序”。
+3. 打开它。软件没有经过苹果公证，所以第一次会被 macOS 拦下。macOS 13 和 14：右键点软件，选**打开**。macOS 15 及以上：到**系统设置 › 隐私与安全性**，点**仍要打开**。
+
+如果不想打开苹果没有检查过的软件，可以自己编译。
+
+### 自己编译
+
+需要苹果的命令行工具（`xcode-select --install`），不需要完整的 Xcode。
 
 ```bash
 git clone https://github.com/hsiong/mac-screen-sound-recorder.git
@@ -32,13 +46,15 @@ cd mac-screen-sound-recorder
 sh scripts/build_app.sh --install
 ```
 
-然后从“应用程序”里打开 **Screen Sound Recorder**。macOS 会请求三个权限：
+### 授权
+
+从“应用程序”里打开 **Screen Sound Recorder**。macOS 会请求三个权限：
 
 1. **录屏。** 点 **Open System Settings**（打开系统设置），打开 Screen Sound Recorder 的开关，再点 **Quit & Reopen**（退出并重新打开）。
 2. **麦克风。** 只有录说话声时才需要。
 3. **桌面文件夹。** 用来把视频存到桌面。
 
-> 软件只为编译它的这台 Mac 签名，所以每次重新编译后，macOS 都会要求重新授权。
+> macOS 把这些权限和某一次编译的版本绑定，所以每次更新后都会重新询问。如果开关已经打开却录不了，请把它从列表里移除，再重新添加。
 
 ## 使用
 
