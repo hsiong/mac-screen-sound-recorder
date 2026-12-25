@@ -32,10 +32,11 @@ cd mac-screen-sound-recorder
 sh scripts/build_app.sh --install
 ```
 
-然后从“应用程序”里打开 **Screen Sound Recorder**。macOS 会请求两个权限：
+然后从“应用程序”里打开 **Screen Sound Recorder**。macOS 会请求三个权限：
 
 1. **录屏。** 点 **Open System Settings**（打开系统设置），打开 Screen Sound Recorder 的开关，再点 **Quit & Reopen**（退出并重新打开）。
 2. **麦克风。** 只有录说话声时才需要。
+3. **桌面文件夹。** 用来把视频存到桌面。
 
 > 软件只为编译它的这台 Mac 签名，所以每次重新编译后，macOS 都会要求重新授权。
 
@@ -47,7 +48,7 @@ sh scripts/build_app.sh --install
 4. 点 **Start** 或按回车。
 5. 再按一次 **Ctrl + Shift + 5**，或点 **Stop**。
 
-视频存在 **影片 › Screen Sound Recorder**，不会自动删除。
+视频存在**桌面**，不会自动删除。
 
 点菜单栏图标可以打开录像文件夹，还有这些选项：
 
