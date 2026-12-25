@@ -2,6 +2,8 @@
 
 English | [简体中文](docs/zh-CN/README-cn.md)
 
+[![Release](https://img.shields.io/github/v/release/hsiong/mac-screen-sound-recorder)](https://github.com/hsiong/mac-screen-sound-recorder/releases/latest) [![License](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
+
 **Record any part of your Mac screen with the computer's sound and your voice, without installing a virtual audio driver.**
 
 On macOS 14, the built-in recorder (Shift + Command + 5) can record a microphone, but not the sound your Mac is playing. Screen Sound Recorder keeps the same simple flow, drag an area and press record, and adds the missing sound.
@@ -24,7 +26,19 @@ On macOS 14, the built-in recorder (Shift + Command + 5) can record a microphone
 
 ## Install
 
-Requires macOS 13 or later and Apple's Command Line Tools (`xcode-select --install`). The full Xcode is not needed. So far it has been used on macOS 14 with Apple silicon.
+Requires macOS 13 or later. So far it has been used on macOS 14 with Apple silicon; the Intel version has only passed the automatic checks.
+
+### Download
+
+1. Get the zip from the [latest release](https://github.com/hsiong/mac-screen-sound-recorder/releases/latest) and unzip it.
+2. Move **Screen Sound Recorder** to **Applications**.
+3. Open it. The app is not notarized by Apple, so macOS blocks it the first time. On macOS 13 and 14, right-click the app and choose **Open**. On macOS 15 or later, go to **System Settings › Privacy & Security** and choose **Open Anyway**.
+
+If you prefer not to open an app that Apple has not checked, build it yourself.
+
+### Build it yourself
+
+Needs Apple's Command Line Tools (`xcode-select --install`), not the full Xcode.
 
 ```bash
 git clone https://github.com/hsiong/mac-screen-sound-recorder.git
@@ -32,13 +46,15 @@ cd mac-screen-sound-recorder
 sh scripts/build_app.sh --install
 ```
 
-Then open **Screen Sound Recorder** from Applications. macOS asks for three permissions:
+### Allow access
+
+Open **Screen Sound Recorder** from Applications. macOS asks for three permissions:
 
 1. **Screen recording.** Choose **Open System Settings**, turn on Screen Sound Recorder, then choose **Quit & Reopen**.
 2. **Microphone.** Needed only to record your voice.
 3. **Desktop folder.** Needed to save the videos there.
 
-> The app is signed only for the Mac it was built on. macOS therefore asks for permission again after every rebuild.
+> macOS ties these permissions to one exact build, so it asks again after every update. If the switch is already on but recording does not start, remove the app from the list and add it again.
 
 ## Use
 
