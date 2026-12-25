@@ -19,9 +19,11 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var recorder: ScreenRecorder?
     private var quitAfterSaving = false
     private var stopAfterStart = false
+    private enum FolderAccess { case unknown, checking, allowed }
+    private var folderAccess = FolderAccess.unknown
 
     private static var folder: URL {
-        FileManager.default.urls(for: .moviesDirectory, in: .userDomainMask)[0].appendingPathComponent("Screen Sound Recorder", isDirectory: true)
+        FileManager.default.urls(for: .desktopDirectory, in: .userDomainMask)[0]
     }
 
     /// Above the Dock and the menu bar, but below pop-up menus such as the microphone list.
@@ -120,7 +122,6 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
     @objc private func menuStart() { beginSelection() }
 
     @objc private func menuOpenFolder() {
-        try? FileManager.default.createDirectory(at: Self.folder, withIntermediateDirectories: true)
         NSWorkspace.shared.open(Self.folder)
     }
 
@@ -158,6 +159,21 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
     }
 
+    /// The first look at the Desktop makes macOS ask for access and waits for the answer.
+    /// It happens before selecting, so the question cannot appear during a recording.
+    private func requestFolderAccess() {
+        guard folderAccess == .unknown else { return }
+        folderAccess = .checking
+        NSApp.activate(ignoringOtherApps: true)
+        DispatchQueue.global(qos: .userInitiated).async {
+            let allowed = (try? FileManager.default.contentsOfDirectory(atPath: Self.folder.path)) != nil
+            DispatchQueue.main.async {
+                self.folderAccess = allowed ? .allowed : .unknown
+                if allowed { self.beginSelection() } else { Self.openPrivacySettings("Privacy_FilesAndFolders") }
+            }
+        }
+    }
+
     // MARK: Selection
 
     private func beginSelection() {
@@ -169,6 +185,10 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
         guard AVCaptureDevice.authorizationStatus(for: .audio) != .notDetermined else {
             NSApp.activate(ignoringOtherApps: true)
             AVCaptureDevice.requestAccess(for: .audio) { _ in DispatchQueue.main.async { self.beginSelection() } }
+            return
+        }
+        guard folderAccess == .allowed else {
+            requestFolderAccess()
             return
         }
         resultPanel?.close()
@@ -213,7 +233,6 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
         let url: URL
         do {
-            try FileManager.default.createDirectory(at: Self.folder, withIntermediateDirectories: true)
             url = Self.newFile()
             try DiskSpace.check(for: url)
         } catch {
@@ -320,7 +339,7 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
         let size = (try? FileManager.default.attributesOfItem(atPath: url.path)[.size] as? Int) ?? 0
         if size > 100_000 {
-            lines.append(text("The part before the interruption is saved in Movies › Screen Sound Recorder.", "中断前的部分已存到“影片”里的“Screen Sound Recorder”文件夹。"))
+            lines.append(text("The part before the interruption is saved on the Desktop.", "中断前的部分已存到桌面。"))
         } else {
             // Nothing playable was written.
             try? FileManager.default.removeItem(at: url)
