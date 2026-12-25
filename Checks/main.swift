@@ -123,8 +123,9 @@ func record(_ name: String, _ scenario: Scenario) -> (sound: [Float], summary: R
     var systemFrame = 0
     while Double(systemFrame) / 48_000 < scenario.length {
         let start = systemFrame, moment = Double(start) / 48_000
+        let toneStep: Double = 2 * Double.pi * 1_000 / 48_000
         if scenario.systemRunning(moment) {
-            let buffer = pcmBuffer(rate: 48_000, channels: 2, frames: 960) { Float(0.2 * sin(2 * .pi * 1_000 * Double(start + $0) / 48_000)) }
+            let buffer = pcmBuffer(rate: 48_000, channels: 2, frames: 960) { Float(0.2 * sin(toneStep * Double(start + $0))) }
             events.append((moment + 0.02, { pipeline.addSystemAudio(retimed(buffer, to: moment)) }))
         }
         systemFrame += 960
@@ -135,10 +136,11 @@ func record(_ name: String, _ scenario: Scenario) -> (sound: [Float], summary: R
         guard let format = scenario.microphone(moment) else { moment += 0.01; continue }
         let frames = Int(format.rate / 100)
         let startPhase = phase
+        let step: Double = 2 * Double.pi * 440 / format.rate
         let buffer = pcmBuffer(rate: format.rate, channels: format.channels, frames: frames, int16: scenario.int16) {
-            Float(0.2 * sin(startPhase + 2 * .pi * 440 * Double($0) / format.rate))
+            Float(0.2 * sin(startPhase + step * Double($0)))
         }
-        phase += 2 * .pi * 440 * Double(frames) / format.rate
+        phase += step * Double(frames)
         // Real timestamps jitter by a few milliseconds.
         let jitter = Double.random(in: -0.003...0.003, using: &generator)
         let stamp = max(0, moment * scenario.microphoneClock + jitter)
