@@ -34,5 +34,6 @@ if [ "$1" = "--install" ]; then
   /System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -f "/Applications/Screen Sound Recorder.app"
   tccutil reset ScreenCapture local.mac-screen-sound-recorder >/dev/null || true
   tccutil reset Microphone local.mac-screen-sound-recorder >/dev/null || true
+  tccutil reset SystemPolicyDesktopFolder local.mac-screen-sound-recorder >/dev/null || true
   echo "[installed] /Applications/Screen Sound Recorder.app"
 fi
