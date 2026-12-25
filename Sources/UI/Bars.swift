@@ -210,7 +210,7 @@ struct ResultCard: View {
                 line(text("Voice", "说话声"), summary.microphone)
             }
             if let note = note { Text(note).font(.system(size: 13)).foregroundColor(.orange).fixedSize(horizontal: false, vertical: true) }
-            Text(text("Saved in Movies › Screen Sound Recorder", "已存到“影片”里的“Screen Sound Recorder”文件夹")).font(.system(size: 12)).foregroundColor(.secondary)
+            Text(text("Saved on the Desktop", "已存到桌面")).font(.system(size: 12)).foregroundColor(.secondary)
             HStack(spacing: 8) {
                 Button(text("Play", "播放"), action: onPlay).buttonStyle(FilledButton(color: recordRed))
                 Button(text("Show in Finder", "在访达中显示"), action: onReveal).buttonStyle(FilledButton(color: .white.opacity(0.14)))
