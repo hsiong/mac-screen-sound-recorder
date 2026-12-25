@@ -32,10 +32,11 @@ cd mac-screen-sound-recorder
 sh scripts/build_app.sh --install
 ```
 
-Then open **Screen Sound Recorder** from Applications. macOS asks for two permissions:
+Then open **Screen Sound Recorder** from Applications. macOS asks for three permissions:
 
 1. **Screen recording.** Choose **Open System Settings**, turn on Screen Sound Recorder, then choose **Quit & Reopen**.
 2. **Microphone.** Needed only to record your voice.
+3. **Desktop folder.** Needed to save the videos there.
 
 > The app is signed only for the Mac it was built on. macOS therefore asks for permission again after every rebuild.
 
@@ -47,7 +48,7 @@ Then open **Screen Sound Recorder** from Applications. macOS asks for two permis
 4. Press **Start** or Return.
 5. Press **Ctrl + Shift + 5** again, or **Stop**.
 
-Videos are saved in **Movies › Screen Sound Recorder**. They are never deleted automatically.
+Videos are saved on the **Desktop**. They are never deleted automatically.
 
 The menu bar icon opens the recordings folder and has these options:
 
